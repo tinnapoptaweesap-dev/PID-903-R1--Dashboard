@@ -449,7 +449,8 @@
       ที่มา: สรุปสาระสำคัญสัญญา PID-903(R1) จาก Knowledge Base ของโครงการ · ผู้ว่าจ้าง: การประปานครหลวง ·
       ผู้รับจ้าง: บจก. ไทคูนวณิชย์ · ✱ = ค่าจาก OCR/อ่านแบบ/ชื่อไฟล์ ต้องไขว้ต้นฉบับก่อนใช้เป็นมติทางการ ·
       จัดทำเพื่อประชุมก่อนเริ่มงาน 7 ส.ค. 2569<br>
-      <b>Version 11.2</b> — ย้ายกราฟผลงานรายเดือนเทียบแผน (S-Curve) ขึ้นเป็นหัวข้อแรกของแท็บความก้าวหน้า<br>
+      <b>Version 11.3</b> — % ความก้าวหน้ารวม = % สะสมตามรายงานประจำเดือน + ผลงานตามรายงานประจำวันหลังสิ้นเดือน · นับท่อ ST ในผลงาน · ใช้ค่าจ้างหลังแก้ไขสัญญาครั้งที่ 1<br>
+      Version 11.2 — ย้ายกราฟผลงานรายเดือนเทียบแผน (S-Curve) ขึ้นเป็นหัวข้อแรกของแท็บความก้าวหน้า<br>
       Version 11.1 — เพิ่มกราฟผลงานรายเดือนเทียบแผน (S-Curve) ในแท็บความก้าวหน้า ตามรายงานประจำเดือน<br>
       Version 11.0 — ปรับหน้าแรกตามการแก้ไขสัญญาครั้งที่ 1 (ค่าจ้าง 21,255,661.35 บาท · 250 วัน · สิ้นสุด 3 เม.ย. 70 · ค่าปรับ 53,140 บาท/วัน) และเพิ่มหัวข้อ 10 (VD No.1/No.2, 10.1–10.4) ·
       Version 10.0 — แก้ไขตารางงวดเบิกจ่ายหัวข้อ 6 "งานวางท่อทั่วไป" จาก 70/30 เป็น 100% ครั้งเดียว (ยืนยันแล้ว) ·
@@ -781,7 +782,7 @@ document.querySelectorAll(".tab-btn").forEach(btn=>{
 
 /* ---------- TAB 2: pipe-type progress ---------- */
 (function(){
-  const CONTRACT_BASE = 19420000.00;
+  const CONTRACT_BASE = 21255661.35; // ค่าจ้างหลังแก้ไขสัญญาครั้งที่ 1 (รวม VAT)
   const PREP = { name:"งานเตรียมการ", boqItem:"BOQ item 1.1 ค่าสำนักงานสนามและเครื่องใช้", value:618460.00 };
   PREP.earned70 = PREP.value * 0.70;
   PREP.pool30 = PREP.value * 0.30;
@@ -809,8 +810,8 @@ document.querySelectorAll(".tab-btn").forEach(btn=>{
         {name:"ทดสอบท่อ",len:0,weight:10},
         {name:"ล้างท่อฆ่าเชื้อโรค",len:0,weight:10},
         {name:"ตัดบรรจบท่อ",len:0,weight:10}]},
-      ST:{full:"ท่อ ST ϕ300",target:543,avgPrice:5668.6680,value:3078086.71,noMoney:true,
-        steps:[{name:"วางท่อ ST (ขั้นตอนเดียวก่อน)",len:0}]}
+      ST:{full:"ท่อ ST ϕ300",target:543,avgPrice:5668.6680,value:3078086.71,
+        steps:[{name:"วางท่อ ST",len:(PID903_PIPES.ST&&PID903_PIPES.ST.laidM)||0,weight:100}]}
     }
   };
 
@@ -825,9 +826,11 @@ document.querySelectorAll(".tab-btn").forEach(btn=>{
   }
   DATA.pipes.PVC.calc = computeType(DATA.pipes.PVC);
   DATA.pipes.AC.calc  = computeType(DATA.pipes.AC);
-  const stEarned = 0;
+  DATA.pipes.ST.calc  = computeType(DATA.pipes.ST);
+  const stEarned = DATA.pipes.ST.calc.money;
   const pipeEarned = DATA.pipes.PVC.calc.money + DATA.pipes.AC.calc.money + stEarned;
-  const pipePctOfContract = pipeEarned/CONTRACT_BASE*100;
+  const PREP_BASE = 19420000.00; // งวดงานเตรียมการคิดจากค่าจ้างตามสัญญาเดิม
+  const pipePctOfContract = pipeEarned/PREP_BASE*100;
   PREP.earned30 = PREP.pool30 * pipePctOfContract/100;
   PREP.earned = PREP.earned70 + PREP.earned30;
   PREP.pctOfOwn = PREP.earned/PREP.value*100;
@@ -836,14 +839,36 @@ document.querySelectorAll(".tab-btn").forEach(btn=>{
   const pipeTargetSum = DATA.pipes.AC.value + DATA.pipes.PVC.value + DATA.pipes.ST.value;
   const pipeOnlyPct = pipeEarned / pipeTargetSum * 100;
 
+  /* % ความก้าวหน้ารวม = % สะสมตามรายงานประจำเดือนล่าสุด + ผลงานจากรายงานประจำวันหลังสิ้นเดือนนั้น
+     ผลงานหลังสิ้นเดือน = มูลค่างานตามราคา BOQ (AC/PVC ถ่วงน้ำหนักขั้นตอน + ST) ณ วันที่รายงานล่าสุด
+     ลบด้วยมูลค่าเดียวกัน ณ วันสุดท้ายของเดือน (PID903_MONTHLY.baseQty) หารด้วยค่าจ้างตามสัญญา */
+  function pipeValue(q){
+    const pvc = q.PVC_laidM*0.70*DATA.pipes.PVC.actualPrice;
+    const ac  = (q.AC_pileCount*2.5*0.20 + q.AC_supportCount*2.5*0.15 + q.AC_laidM*0.35)*DATA.pipes.AC.actualPrice;
+    const st  = q.ST_laidM*DATA.pipes.ST.avgPrice;
+    return pvc+ac+st;
+  }
+  const overall = (function(){
+    if(typeof PID903_MONTHLY==="undefined" || !PID903_MONTHLY.baseQty)
+      return {pct:totalPct, sub:`${fmt(totalMoney)} / ${fmt(CONTRACT_BASE)} บาท`};
+    const M=PID903_MONTHLY, B=M.baseQty;
+    const basePct = M.actualMonthly.reduce((a,b)=>a+b,0);
+    const now = {PVC_laidM:PID903_PIPES.PVC.laidM, AC_pileCount:PID903_PIPES.AC.pileCount,
+      AC_supportCount:PID903_PIPES.AC.supportCount, AC_laidM:PID903_PIPES.AC.laidM,
+      ST_laidM:(PID903_PIPES.ST&&PID903_PIPES.ST.laidM)||0};
+    const deltaPct = Math.max(0,(pipeValue(now)-pipeValue(B))/CONTRACT_BASE*100);
+    return {pct:basePct+deltaPct, basePct, deltaPct,
+      sub:`รายงานประจำเดือน ${M.asOf} ${basePct.toFixed(2)}% + ผลงานหลัง ${B.asOf} ถึง ${PID903_ASOF} ${deltaPct.toFixed(2)}%`};
+  })();
+
   document.getElementById("hero").innerHTML = `
     <div class="hcard a">
-      <div class="hk">ความก้าวหน้ารวมทั้งสัญญา (คิดเป็นมูลค่า)</div>
-      <div class="hv">${totalPct.toFixed(2)}<small>%</small></div>
-      <div class="sub2 mono">${fmt(totalMoney)} / ${fmt(CONTRACT_BASE)} บาท</div>
+      <div class="hk">ความก้าวหน้ารวมทั้งสัญญา</div>
+      <div class="hv">${overall.pct.toFixed(2)}<small>%</small></div>
+      <div class="sub2 mono">${overall.sub}</div>
     </div>
     <div class="hcard b">
-      <div class="hk">ความก้าวหน้าเฉพาะงานวางท่อ (ถ่วงน้ำหนัก ไม่รวมงานเตรียมการ)</div>
+      <div class="hk">ความก้าวหน้าเฉพาะงานวางท่อ AC / PVC / ST (ถ่วงน้ำหนัก คิดเป็นมูลค่า)</div>
       <div class="hv">${pipeOnlyPct.toFixed(2)}<small>%</small></div>
       <div class="sub2 mono">${fmt(pipeEarned)} / ${fmt(pipeTargetSum)} บาท</div>
     </div>`;
@@ -852,7 +877,7 @@ document.querySelectorAll(".tab-btn").forEach(btn=>{
     { label:"1. งานเตรียมการ", color:"var(--prep)", pct:PREP.pctOfOwn, earned:PREP.earned, target:PREP.value, tag:"ส่งมอบครบถ้วน" },
     { label:"2. งานวางท่อ AC", color:"var(--ac)", pct:DATA.pipes.AC.calc.pct, earned:DATA.pipes.AC.calc.money, target:DATA.pipes.AC.value },
     { label:"3. งานวางท่อ PVC", color:"var(--pvc)", pct:DATA.pipes.PVC.calc.pct, earned:DATA.pipes.PVC.calc.money, target:DATA.pipes.PVC.value },
-    { label:"4. งานวางท่อ ST", color:"var(--st)", pct:0, earned:0, target:DATA.pipes.ST.value },
+    { label:"4. งานวางท่อ ST", color:"var(--st)", pct:DATA.pipes.ST.calc.pct, earned:DATA.pipes.ST.calc.money, target:DATA.pipes.ST.value },
   ];
   document.getElementById("summaryStrip").innerHTML = summaryItems.map(s=>`
     <div class="sitem" style="border-left:4px solid ${s.color}">
