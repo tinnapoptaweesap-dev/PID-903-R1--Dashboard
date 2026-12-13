@@ -449,7 +449,8 @@
       ที่มา: สรุปสาระสำคัญสัญญา PID-903(R1) จาก Knowledge Base ของโครงการ · ผู้ว่าจ้าง: การประปานครหลวง ·
       ผู้รับจ้าง: บจก. ไทคูนวณิชย์ · ✱ = ค่าจาก OCR/อ่านแบบ/ชื่อไฟล์ ต้องไขว้ต้นฉบับก่อนใช้เป็นมติทางการ ·
       จัดทำเพื่อประชุมก่อนเริ่มงาน 7 ส.ค. 2569<br>
-      <b>Version 11.3</b> — % ความก้าวหน้ารวม = % สะสมตามรายงานประจำเดือน + ผลงานตามรายงานประจำวันหลังสิ้นเดือน · นับท่อ ST ในผลงาน · ใช้ค่าจ้างหลังแก้ไขสัญญาครั้งที่ 1<br>
+      <b>Version 11.4</b> — % รายชนิดท่อ = ปริมาณตามรายงานประจำเดือน + ผลงานรายวันหลังสิ้นเดือน (ไม่นับซ้ำ)<br>
+      Version 11.3 — % ความก้าวหน้ารวม = % สะสมตามรายงานประจำเดือน + ผลงานตามรายงานประจำวันหลังสิ้นเดือน · นับท่อ ST ในผลงาน · ใช้ค่าจ้างหลังแก้ไขสัญญาครั้งที่ 1<br>
       Version 11.2 — ย้ายกราฟผลงานรายเดือนเทียบแผน (S-Curve) ขึ้นเป็นหัวข้อแรกของแท็บความก้าวหน้า<br>
       Version 11.1 — เพิ่มกราฟผลงานรายเดือนเทียบแผน (S-Curve) ในแท็บความก้าวหน้า ตามรายงานประจำเดือน<br>
       Version 11.0 — ปรับหน้าแรกตามการแก้ไขสัญญาครั้งที่ 1 (ค่าจ้าง 21,255,661.35 บาท · 250 วัน · สิ้นสุด 3 เม.ย. 70 · ค่าปรับ 53,140 บาท/วัน) และเพิ่มหัวข้อ 10 (VD No.1/No.2, 10.1–10.4) ·
@@ -824,13 +825,32 @@ document.querySelectorAll(".tab-btn").forEach(btn=>{
     const money = effLen * priceUsed;
     return {pct:pc, money, effLen, priceUsed};
   }
-  DATA.pipes.PVC.calc = computeType(DATA.pipes.PVC);
-  DATA.pipes.AC.calc  = computeType(DATA.pipes.AC);
-  DATA.pipes.ST.calc  = computeType(DATA.pipes.ST);
+  /* % รายชนิดท่อ = (ปริมาณตามรายงานประจำเดือน + ผลงานรายวันหลังสิ้นเดือน) / ความยาวตามแบบ
+     ผลงานหลังสิ้นเดือน = max(0, ยอดรายวันล่าสุด − max(ยอดรายวัน ณ สิ้นเดือน, ปริมาณในรายงานประจำเดือน))
+     ไม่มีรายงานประจำเดือน → ใช้วิธีถ่วงน้ำหนักขั้นตอนเดิม */
+  const NOW_QTY = {AC:PID903_PIPES.AC.laidM||0, PVC:PID903_PIPES.PVC.laidM||0, ST:(PID903_PIPES.ST&&PID903_PIPES.ST.laidM)||0};
+  const HAS_MONTHLY = typeof PID903_MONTHLY!=="undefined" && PID903_MONTHLY.reportQty && PID903_MONTHLY.baseQty;
+  function afterMonth(k){
+    if(!HAS_MONTHLY) return 0;
+    const r=PID903_MONTHLY.reportQty[k+"_laidM"]||0, b=PID903_MONTHLY.baseQty[k+"_laidM"]||0;
+    return Math.max(0, NOW_QTY[k]-Math.max(r,b));
+  }
+  function computeCounted(k){
+    const p=DATA.pipes[k];
+    if(!HAS_MONTHLY) return computeType(p);
+    const rep=PID903_MONTHLY.reportQty[k+"_laidM"]||0, add=afterMonth(k);
+    const effLen=Math.min(rep+add,p.target), priceUsed=p.actualPrice||p.avgPrice;
+    return {pct:effLen/p.target*100, money:effLen*priceUsed, effLen, priceUsed, rep, add, monthly:true};
+  }
+  ["PVC","AC","ST"].forEach(k=>{ DATA.pipes[k].stepCalc = computeType(DATA.pipes[k]); }); // แท็บงวดเงิน/งานเตรียมการ ใช้แบบถ่วงน้ำหนักขั้นตอนตามงวด
+  DATA.pipes.PVC.calc = computeCounted("PVC");
+  DATA.pipes.AC.calc  = computeCounted("AC");
+  DATA.pipes.ST.calc  = computeCounted("ST");
   const stEarned = DATA.pipes.ST.calc.money;
   const pipeEarned = DATA.pipes.PVC.calc.money + DATA.pipes.AC.calc.money + stEarned;
   const PREP_BASE = 19420000.00; // งวดงานเตรียมการคิดจากค่าจ้างตามสัญญาเดิม
-  const pipePctOfContract = pipeEarned/PREP_BASE*100;
+  const stepEarned = DATA.pipes.PVC.stepCalc.money + DATA.pipes.AC.stepCalc.money + DATA.pipes.ST.stepCalc.money;
+  const pipePctOfContract = stepEarned/PREP_BASE*100;
   PREP.earned30 = PREP.pool30 * pipePctOfContract/100;
   PREP.earned = PREP.earned70 + PREP.earned30;
   PREP.pctOfOwn = PREP.earned/PREP.value*100;
@@ -840,25 +860,15 @@ document.querySelectorAll(".tab-btn").forEach(btn=>{
   const pipeOnlyPct = pipeEarned / pipeTargetSum * 100;
 
   /* % ความก้าวหน้ารวม = % สะสมตามรายงานประจำเดือนล่าสุด + ผลงานจากรายงานประจำวันหลังสิ้นเดือนนั้น
-     ผลงานหลังสิ้นเดือน = มูลค่างานตามราคา BOQ (AC/PVC ถ่วงน้ำหนักขั้นตอน + ST) ณ วันที่รายงานล่าสุด
-     ลบด้วยมูลค่าเดียวกัน ณ วันสุดท้ายของเดือน (PID903_MONTHLY.baseQty) หารด้วยค่าจ้างตามสัญญา */
-  function pipeValue(q){
-    const pvc = q.PVC_laidM*0.70*DATA.pipes.PVC.actualPrice;
-    const ac  = (q.AC_pileCount*2.5*0.20 + q.AC_supportCount*2.5*0.15 + q.AC_laidM*0.35)*DATA.pipes.AC.actualPrice;
-    const st  = q.ST_laidM*DATA.pipes.ST.avgPrice;
-    return pvc+ac+st;
-  }
+     ผลงานหลังสิ้นเดือน = Σ (ท่อที่วางเพิ่มหลังสิ้นเดือนแต่ละชนิด × ราคาต่อเมตรตามสัญญา) / ค่าจ้างตามสัญญา */
   const overall = (function(){
-    if(typeof PID903_MONTHLY==="undefined" || !PID903_MONTHLY.baseQty)
-      return {pct:totalPct, sub:`${fmt(totalMoney)} / ${fmt(CONTRACT_BASE)} บาท`};
-    const M=PID903_MONTHLY, B=M.baseQty;
+    if(!HAS_MONTHLY) return {pct:totalPct, sub:`${fmt(totalMoney)} / ${fmt(CONTRACT_BASE)} บาท`};
+    const M=PID903_MONTHLY;
     const basePct = M.actualMonthly.reduce((a,b)=>a+b,0);
-    const now = {PVC_laidM:PID903_PIPES.PVC.laidM, AC_pileCount:PID903_PIPES.AC.pileCount,
-      AC_supportCount:PID903_PIPES.AC.supportCount, AC_laidM:PID903_PIPES.AC.laidM,
-      ST_laidM:(PID903_PIPES.ST&&PID903_PIPES.ST.laidM)||0};
-    const deltaPct = Math.max(0,(pipeValue(now)-pipeValue(B))/CONTRACT_BASE*100);
+    const addMoney = ["AC","PVC","ST"].reduce((s,k)=> s + afterMonth(k)*(DATA.pipes[k].actualPrice||DATA.pipes[k].avgPrice), 0);
+    const deltaPct = addMoney/CONTRACT_BASE*100;
     return {pct:basePct+deltaPct, basePct, deltaPct,
-      sub:`รายงานประจำเดือน ${M.asOf} ${basePct.toFixed(2)}% + ผลงานหลัง ${B.asOf} ถึง ${PID903_ASOF} ${deltaPct.toFixed(2)}%`};
+      sub:`รายงานประจำเดือน ${M.asOf} ${basePct.toFixed(2)}% + ผลงานหลัง ${M.baseQty.asOf} ถึง ${PID903_ASOF} ${deltaPct.toFixed(2)}%`};
   })();
 
   document.getElementById("hero").innerHTML = `
@@ -868,7 +878,7 @@ document.querySelectorAll(".tab-btn").forEach(btn=>{
       <div class="sub2 mono">${overall.sub}</div>
     </div>
     <div class="hcard b">
-      <div class="hk">ความก้าวหน้าเฉพาะงานวางท่อ AC / PVC / ST (ถ่วงน้ำหนัก คิดเป็นมูลค่า)</div>
+      <div class="hk">ความก้าวหน้าเฉพาะงานวางท่อ AC / PVC / ST (คิดเป็นมูลค่า)</div>
       <div class="hv">${pipeOnlyPct.toFixed(2)}<small>%</small></div>
       <div class="sub2 mono">${fmt(pipeEarned)} / ${fmt(pipeTargetSum)} บาท</div>
     </div>`;
@@ -928,7 +938,7 @@ document.querySelectorAll(".tab-btn").forEach(btn=>{
         <div class="ptag"><span class="chip" style="background:${col}"></span>${p.full}
           <span class="dim">· แนว ${fmt(p.target)} ม. · ${(p.calc? p.calc.priceUsed:p.avgPrice).toFixed(2)} บ./ม.</span></div>
         <div class="head-kpi"><div class="big mono">${kpi}</div>
-          <div class="lbl">${p.calc? 'ผลงานถ่วงน้ำหนักขั้นตอน':(k==="AC"?"กดเข็มนำ":"วางท่อ")+` ${fmt(laid)}/${fmt(p.target)} ม.`}</div></div>
+          <div class="lbl">${p.calc? (p.calc.monthly? `รายงานประจำเดือน ${fmt(p.calc.rep)} + หลังสิ้นเดือน ${fmt(p.calc.add)} / ${fmt(p.target)} ม.`:'ผลงานถ่วงน้ำหนักขั้นตอน'):(k==="AC"?"กดเข็มนำ":"วางท่อ")+` ${fmt(laid)}/${fmt(p.target)} ม.`}</div></div>
       </div>
       <div class="bar">${segsHtml}</div>
       <div class="steplist">${rows}</div>
@@ -967,8 +977,8 @@ document.querySelectorAll(".tab-btn").forEach(btn=>{
       </div>
       <div class="bar">${bar}</div>
       <div class="payrows">${rows}</div>
-      <div class="claim"><span class="k">มูลค่างานที่ทำได้จริง · ${p.calc.effLen.toFixed(1)} ม. × ${p.calc.priceUsed.toFixed(2)} บ./ม.</span>
-        <span class="v mono">${fmt(p.calc.money)}</span></div>
+      <div class="claim"><span class="k">มูลค่างานที่ทำได้จริง · ${p.stepCalc.effLen.toFixed(1)} ม. × ${p.stepCalc.priceUsed.toFixed(2)} บ./ม.</span>
+        <span class="v mono">${fmt(p.stepCalc.money)}</span></div>
     </div>`;
   }).join("");
   document.getElementById("payment").innerHTML=pay;
