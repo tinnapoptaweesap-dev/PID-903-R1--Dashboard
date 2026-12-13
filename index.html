@@ -449,7 +449,8 @@
       ที่มา: สรุปสาระสำคัญสัญญา PID-903(R1) จาก Knowledge Base ของโครงการ · ผู้ว่าจ้าง: การประปานครหลวง ·
       ผู้รับจ้าง: บจก. ไทคูนวณิชย์ · ✱ = ค่าจาก OCR/อ่านแบบ/ชื่อไฟล์ ต้องไขว้ต้นฉบับก่อนใช้เป็นมติทางการ ·
       จัดทำเพื่อประชุมก่อนเริ่มงาน 7 ส.ค. 2569<br>
-      <b>Version 11.8</b> — คอนกรีตทางเข้า-ออกนับครบ 60 ตร.ม. · ไม่นับตัดบรรจบ Ø150 วันที่ 8 ธ.ค.<br>
+      <b>Version 11.9</b> — Chainage Plan: เปลี่ยนช่องขวาเป็นท่อ ST · ย้ายวันที่ตำแหน่งงานไปใต้หัวข้อ<br>
+      Version 11.8 — คอนกรีตทางเข้า-ออกนับครบ 60 ตร.ม. · ไม่นับตัดบรรจบ Ø150 วันที่ 8 ธ.ค.<br>
       Version 11.7 — ผลงานหลังสิ้นเดือนนับปูกระเบื้องทางเท้าและคอนกรีตทางเข้า-ออก ตามราคา BOQ สัญญาต้นฉบับ<br>
       Version 11.6 — บันทึกงานรายวันแสดงเฉพาะรายการงาน<br>
       Version 11.5 — ผลงานหลังสิ้นเดือนนับงานอื่นที่ไม่ใช่ท่อด้วย ตามราคาต่อหน่วยในเอกสารเบิกงวดที่ 4<br>
@@ -486,6 +487,7 @@
           <div class="ey2">สัญญา PID-903(R1) · การประปานครหลวง</div>
           <h3>แผนผังผลงานก่อสร้างตามแนวท่อ (Chainage Plan)</h3>
           <div class="sub3">งานวางท่อ AC Ø300 ในคูน้ำ · PVC Ø300 · ST Ø300 · ตำแหน่งงานตามรายงานประจำวันผู้รับจ้าง · ถนนปานวิถี</div>
+          <div class="sub3" id="staAsofDate" style="margin-top:2px"></div>
         </div>
         <div class="staplan-meta"><div class="k">ช่วงแนวสาย</div><div class="v">กม. 0+000 – 3+665</div></div>
       </div>
@@ -671,6 +673,7 @@ document.querySelectorAll(".tab-btn").forEach(btn=>{
 
   /* ---------- หัวเรื่อง / การ์ด KPI ---------- */
   const acPct  = P.AC.laidM/AC_TARGET*100, pvcPct = P.PVC.laidM/PVC_TARGET*100;
+  const ST_TARGET = 543, stPct = P.ST.laidM/ST_TARGET*100;
   document.getElementById("staKpis").innerHTML = `
     <div class="stakpi"><div class="kl"><i style="background:${COL.laid}"></i>วางท่อ AC (ในคูน้ำ)</div>
       <div class="kv" style="color:${COL.laid}">${fmtLen(P.AC.laidM)}<small>ม.</small></div>
@@ -681,10 +684,10 @@ document.querySelectorAll(".tab-btn").forEach(btn=>{
     <div class="stakpi"><div class="kl"><i style="background:${COL.pvc}"></i>วางท่อ PVC Ø300</div>
       <div class="kv" style="color:${COL.pvc}">${fmtLen(P.PVC.laidM)}<small>ม.</small></div>
       <div class="ks">${pvcPct.toFixed(1)}% ของความยาวตามสัญญา ${PVC_TARGET} ม.</div></div>
-    <div class="stakpi navy"><div class="kl">ข้อมูลตำแหน่งงานถึงวันที่</div>
-      <div class="kv" style="font-size:23px" id="staAsofDate"></div>
-      <div class="ks">ตามรายงานประจำวันผู้รับจ้าง · กม. 0+000–3+665</div></div>`;
-  document.getElementById("staAsofDate").textContent = PID903_STA_ASOF;
+    <div class="stakpi"><div class="kl"><i style="background:${COL.st}"></i>วางท่อ ST Ø300</div>
+      <div class="kv" style="color:${COL.st}">${fmtLen(P.ST.laidM)}<small>ม.</small></div>
+      <div class="ks">${stPct.toFixed(1)}% ของความยาวตามสัญญา ${ST_TARGET} ม.</div></div>`;
+  document.getElementById("staAsofDate").textContent = "ตำแหน่งงานบนแผนผังถึงวันที่ " + PID903_STA_ASOF;
 
   /* ---------- ตำนานสี ---------- */
   const sw = k => `<span class="staplan-sw" style="background:${k==="pile"?"repeating-linear-gradient(45deg,#D9A406 0 3px,#fff 3px 6px)":COL[k]};${k==="pile"?"border:1px solid #D9A406":""}"></span>`;
