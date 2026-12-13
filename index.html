@@ -449,7 +449,8 @@
       ที่มา: สรุปสาระสำคัญสัญญา PID-903(R1) จาก Knowledge Base ของโครงการ · ผู้ว่าจ้าง: การประปานครหลวง ·
       ผู้รับจ้าง: บจก. ไทคูนวณิชย์ · ✱ = ค่าจาก OCR/อ่านแบบ/ชื่อไฟล์ ต้องไขว้ต้นฉบับก่อนใช้เป็นมติทางการ ·
       จัดทำเพื่อประชุมก่อนเริ่มงาน 7 ส.ค. 2569<br>
-      <b>Version 11.4</b> — % รายชนิดท่อ = ปริมาณตามรายงานประจำเดือน + ผลงานรายวันหลังสิ้นเดือน (ไม่นับซ้ำ)<br>
+      <b>Version 11.5</b> — ผลงานหลังสิ้นเดือนนับงานอื่นที่ไม่ใช่ท่อด้วย ตามราคาต่อหน่วยในเอกสารเบิกงวดที่ 4<br>
+      Version 11.4 — % รายชนิดท่อ = ปริมาณตามรายงานประจำเดือน + ผลงานรายวันหลังสิ้นเดือน (ไม่นับซ้ำ)<br>
       Version 11.3 — % ความก้าวหน้ารวม = % สะสมตามรายงานประจำเดือน + ผลงานตามรายงานประจำวันหลังสิ้นเดือน · นับท่อ ST ในผลงาน · ใช้ค่าจ้างหลังแก้ไขสัญญาครั้งที่ 1<br>
       Version 11.2 — ย้ายกราฟผลงานรายเดือนเทียบแผน (S-Curve) ขึ้นเป็นหัวข้อแรกของแท็บความก้าวหน้า<br>
       Version 11.1 — เพิ่มกราฟผลงานรายเดือนเทียบแผน (S-Curve) ในแท็บความก้าวหน้า ตามรายงานประจำเดือน<br>
@@ -860,12 +861,14 @@ document.querySelectorAll(".tab-btn").forEach(btn=>{
   const pipeOnlyPct = pipeEarned / pipeTargetSum * 100;
 
   /* % ความก้าวหน้ารวม = % สะสมตามรายงานประจำเดือนล่าสุด + ผลงานจากรายงานประจำวันหลังสิ้นเดือนนั้น
-     ผลงานหลังสิ้นเดือน = Σ (ท่อที่วางเพิ่มหลังสิ้นเดือนแต่ละชนิด × ราคาต่อเมตรตามสัญญา) / ค่าจ้างตามสัญญา */
+     ผลงานหลังสิ้นเดือน = [Σ (ท่อที่วางเพิ่มหลังสิ้นเดือนแต่ละชนิด × ราคาต่อเมตร) + Σ (งานอื่นหลังสิ้นเดือน × ราคาต่อหน่วยตาม P-1)] / ค่าจ้างตามสัญญา */
   const overall = (function(){
     if(!HAS_MONTHLY) return {pct:totalPct, sub:`${fmt(totalMoney)} / ${fmt(CONTRACT_BASE)} บาท`};
     const M=PID903_MONTHLY;
     const basePct = M.actualMonthly.reduce((a,b)=>a+b,0);
-    const addMoney = ["AC","PVC","ST"].reduce((s,k)=> s + afterMonth(k)*(DATA.pipes[k].actualPrice||DATA.pipes[k].avgPrice), 0);
+    const pipeAdd = ["AC","PVC","ST"].reduce((s,k)=> s + afterMonth(k)*(DATA.pipes[k].actualPrice||DATA.pipes[k].avgPrice), 0);
+    const extraAdd = (M.extraAfter||[]).reduce((s,x)=> s + (x.price? x.qty*x.price : 0), 0);
+    const addMoney = pipeAdd + extraAdd;
     const deltaPct = addMoney/CONTRACT_BASE*100;
     return {pct:basePct+deltaPct, basePct, deltaPct,
       sub:`รายงานประจำเดือน ${M.asOf} ${basePct.toFixed(2)}% + ผลงานหลัง ${M.baseQty.asOf} ถึง ${PID903_ASOF} ${deltaPct.toFixed(2)}%`};
