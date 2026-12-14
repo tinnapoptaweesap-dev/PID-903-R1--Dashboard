@@ -1,4 +1,5 @@
 // PID903_DATA — Dashboard data layer (PID-903(R1) เท่านั้น)
+// rev 14 ธ.ค. 2569: เพิ่มรายงาน 11–13 ธ.ค. · ปูกระเบื้องทางเท้าหลังสิ้นเดือน 286.52 ตร.ม. · ท่อไม่เปลี่ยน
 // rev 13 ธ.ค. 2569 (8): index.html เท่านั้น (Chainage Plan ช่องขวาเป็นท่อ ST) — data.js ไม่เปลี่ยนข้อมูล
 // rev 13 ธ.ค. 2569 (7): คอนกรีตทางเข้า-ออกนับครบ 60 ตร.ม. · ไม่นับตัดบรรจบ Ø150 วันที่ 8 ธ.ค. (เฉพาะครั้งนี้)
 // rev 13 ธ.ค. 2569 (6): ใส่ราคา BOQ ให้ปูกระเบื้องทางเท้า (8.2 @560.15) และคอนกรีตทางเข้า-ออก (7.1(1) @1,394.17 นับ 13 ตร.ม. ตาม BOQ)
@@ -79,7 +80,11 @@
 //   ⚠ เทสน้ำ STA.1+750 ต่อเนื่อง 8–10 ธ.ค. หลังแก้ท่อรั่ว 8 ธ.ค. — ยังไม่มีรายงานผลผ่าน ; 8 ธ.ค. ตัดบรรจบ STA.0+000 1 จุด (ท่อเดิม ศก.150 มม.)
 //   ⚠ ยังไม่พบใบรายงาน 11–12 ธ.ค. ใน inbox (ณ 13 ธ.ค.)
 //   ▶ แผนตามรายงาน 10 ธ.ค. (ทำ 11 ธ.ค.): ปูกระเบื้องทางเท้า 30 ตร.ม. STA.3+050, เทสน้ำ STA.1+750
-const PID903_ASOF = "10 ธ.ค. 2569";
+// buildInfo: อัพเดต 903 วันที่ 14 ธ.ค. 2569 — เพิ่ม records 11–13 ธ.ค. (3 records) จาก Report 11-12-69 ถึง 13-12-69 (text layer ของ Drive) · ไม่แตะ PID903_STA_SEGMENTS/STA_ASOF
+//   chain: PVC 930.7 / AC 1,673 / ST 281.60 / HDPE 65.10 / เสาเข็ม 802 และ 12 / ผลิต Support 776 / ติดตั้ง 712 นิ่งตลอด 11–13 ธ.ค. — PID903_PIPES ไม่เปลี่ยน
+//   extraAfter: ปูกระเบื้องทางเท้า +22.72 (11 ธ.ค.) +23.84 (12 ธ.ค.) = 286.52 ตร.ม. หลังสิ้นเดือน · 13 ธ.ค. ไม่มีงาน
+//   ▶ แผนตามรายงาน 13 ธ.ค. (ทำ 14 ธ.ค.): เก็บวัสดุเคลียร์พื้นที่ STA.3+050, เทสน้ำ STA.1+750 และ 2+950, ทำโครงสร้าง CP-2
+const PID903_ASOF = "13 ธ.ค. 2569";
 
 const PID903_PIPES = {
   PVC: { laidM: 930.7 },
@@ -793,7 +798,22 @@ const PID903_DAILY = [
   { date: "10 ธ.ค. 2569", month: 12,
     segs: ["STA.3+050 (ปูกระเบื้องทางเท้า 24.96 ตร.ม.)","STA.1+750 (เทสน้ำ)"],
     text: "ปูกระเบื้องทางเท้า 24.96 ตร.ม. STA.3+050 · เทสน้ำ STA.1+750 (ต่อเนื่องวันที่ 3 หลังแก้ไขท่อรั่ว) · ไม่มีงานวางท่อ",
-    meters: 0, unconfirmed: false, reportUrl: "https://drive.google.com/file/d/1AwLMrOLVpkW1hQVPV84paB7yTuj7fTT7/view?usp=drivesdk" }
+    meters: 0, unconfirmed: false, reportUrl: "https://drive.google.com/file/d/1AwLMrOLVpkW1hQVPV84paB7yTuj7fTT7/view?usp=drivesdk" },
+
+  { date: "11 ธ.ค. 2569", month: 12,
+    segs: ["STA.3+050 (ปูกระเบื้องทางเท้า 22.72 ตร.ม.)","STA.1+750 (เทสน้ำ)"],
+    text: "ปูกระเบื้องทางเท้า 22.72 ตร.ม. STA.3+050 · เทสน้ำ STA.1+750 · ไม่มีงานวางท่อ",
+    meters: 0, unconfirmed: false, reportUrl: "https://drive.google.com/file/d/14JzJvpk71e-OgfRSdoPXanw5bts8VaXI/view?usp=drivesdk" },
+
+  { date: "12 ธ.ค. 2569", month: 12,
+    segs: ["STA.3+050 (ปูกระเบื้องทางเท้า 23.84 ตร.ม.)","STA.1+750 (เทสน้ำ)"],
+    text: "ปูกระเบื้องทางเท้า 23.84 ตร.ม. STA.3+050 · เทสน้ำ STA.1+750 · ไม่มีงานวางท่อ",
+    meters: 0, unconfirmed: false, reportUrl: "https://drive.google.com/file/d/1xtVqV5-XmtPXJiu08ndmqTaCrgzY0v5h/view?usp=drivesdk" },
+
+  { date: "13 ธ.ค. 2569", month: 12,
+    segs: [],
+    text: "ไม่มีการดำเนินการก่อสร้าง",
+    meters: 0, unconfirmed: false, reportUrl: "https://drive.google.com/file/d/1yJRCiw5KCiV-24DPa7izEVGZqr8Lp8T3/view?usp=drivesdk" }
 
 ];
 
@@ -816,7 +836,7 @@ const PID903_MONTHLY = {
   // รายการที่ price เป็น null ยังไม่มีราคา จึงยังไม่นับ
   extraAfter: [
     // ตัดบรรจบ Ø150 STA.0+000 วันที่ 8 ธ.ค. 2569 ไม่นับตามที่ผู้ใช้สั่ง (เฉพาะครั้งนี้ ครั้งต่อไปนับตามปกติ)
-    { date: "1–10 ธ.ค. 2569", item: "ปูกระเบื้องทางเท้า (รายการ 8.2)", qty: 239.96, unit: "ตร.ม.", price: 560.15 },
+    { date: "1–12 ธ.ค. 2569", item: "ปูกระเบื้องทางเท้า (รายการ 8.2)", qty: 286.52, unit: "ตร.ม.", price: 560.15 },
     // นับครบ 60 ตร.ม. ตามที่ผู้ใช้สั่ง แม้ BOQ รายการ 7.1(1) มี 13 ตร.ม.
     { date: "2, 4 ธ.ค. 2569", item: "คอนกรีตทางเข้า-ออก หนา 0.20 ม. (รายการ 7.1(1))", qty: 60, unit: "ตร.ม.", price: 1394.17 }
   ]
