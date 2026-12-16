@@ -821,13 +821,13 @@ const PID903_DAILY = [
     meters: 0, unconfirmed: false, reportUrl: "https://drive.google.com/file/d/1yJRCiw5KCiV-24DPa7izEVGZqr8Lp8T3/view?usp=drivesdk" },
 
   { date: "14 ธ.ค. 2569", month: 12,
-    segs: ["STA.2+950 (ทำโครงสร้าง CP-2)","STA.3+050–3+665 (ปูกระเบื้องทางเท้า เคลียร์พื้นที่ เก็ยความเรียบร้อย 5.44 ตร.ม.)"],
-    text: "ทำโครงสร้าง CP-2 STA.2+950 · ปูกระเบื้องทางเท้า เคลียร์พื้นที่ เก็ยความเรียบร้อย 5.44 ตร.ม. STA.3+050–3+665 · ไม่มีงานวางท่อ",
+    segs: ["STA.2+950 (ทำโครงสร้าง CP-2)","STA.3+050–3+665 (ปูกระเบื้องทางเท้า เคลียร์พื้นที่ เก็บความเรียบร้อย 5.44 ตร.ม.)"],
+    text: "ทำโครงสร้าง CP-2 STA.2+950 · ปูกระเบื้องทางเท้า เคลียร์พื้นที่ เก็บความเรียบร้อย 5.44 ตร.ม. STA.3+050–3+665 · ไม่มีงานวางท่อ",
     meters: 0, unconfirmed: false, reportUrl: "https://drive.google.com/file/d/16MFh2WmDMolm11ZiIb43_tPO-B0iUQgQ/view?usp=drivesdk" },
 
   { date: "15 ธ.ค. 2569", month: 12,
-    segs: ["STA.2+950 (ทำโครงสร้าง CP-2)","STA.1+750 (เทสน้ำ)","STA.0+000 (ตัดบรรจบท่อเดิม 150 มม.)"],
-    text: "ทำโครงสร้าง CP-2 STA.2+950 · เทสน้ำ STA.1+750 · ตัดบรรจบท่อเดิม 150 มม. STA.0+000 · ไม่มีงานวางท่อ",
+    segs: ["STA.2+950 (ทำโครงสร้าง CP-2)","STA.1+750 (เทสน้ำ)","STA.0+000 (ตัดบรรจบท่อเดิม 150 มม. — งานวันที่ 8 ธ.ค.)"],
+    text: "ทำโครงสร้าง CP-2 STA.2+950 · เทสน้ำ STA.1+750 · ตัดบรรจบท่อเดิม 150 มม. STA.0+000 (ผู้รับจ้างระบุซ้ำ เป็นงานวันที่ 8 ธ.ค. ไม่นับ %) · ไม่มีงานวางท่อ",
     meters: 0, unconfirmed: false, reportUrl: "https://drive.google.com/file/d/14WxoCsewCTQJzoEDL_iyb06YFjiLOlYL/view?usp=drivesdk" }
 
 ];
