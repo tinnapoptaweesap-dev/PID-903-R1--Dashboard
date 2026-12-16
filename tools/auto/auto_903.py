@@ -218,7 +218,7 @@ def run(args):
             # จัดหมวดงาน
             texts, segs = [], []
             for it in rep["items"]:
-                rule = classify(it["desc"])
+                rule = classify((it["desc"] + " " + " ".join(it["stas"])).strip())
                 if rule is None or rule["kind"] == "human":
                     why = rule["why"] if rule else "ไม่รู้จักงานชนิดนี้ (ไม่อยู่ในรายการที่สคริปต์รู้จัก)"
                     raise NeedsHuman(f"งานที่ต้องให้คนตัดสิน ({dlabel})",
