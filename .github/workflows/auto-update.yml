@@ -5,7 +5,7 @@ name: อัปเดต dashboard อัตโนมัติ
 
 on:
   schedule:
-    - cron: "30 1 * * 1,3,5"
+    - cron: "17 1 * * 1,3,5"
   workflow_dispatch:
 
 permissions:
