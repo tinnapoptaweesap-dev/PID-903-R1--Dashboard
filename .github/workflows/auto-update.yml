@@ -1,12 +1,9 @@
 # อัปเดต dashboard PID-903(R1) อัตโนมัติจากใบรายงานประจำวันใน Google Drive
-# ทุกจันทร์ พุธ ศุกร์ 08:17 น. (เวลาไทย) และกด Run workflow เองได้
+# Apps Script "dashboard-trigger" ในบัญชี Google กดรันทุกจันทร์ พุธ ศุกร์ ราว 08:15 น. (เวลาไทย) และกด Run workflow เองได้
 # ถ้าเจอเรื่องที่สคริปต์ตัดสินเองไม่ได้ จะไม่ push อะไร และเปิด Issue (label: needs-claude) ไว้แทน
 name: อัปเดต dashboard อัตโนมัติ
 
 on:
-  schedule:
-    - cron: "17 1 * * 1,3,5" 
-    - cron: "50 2 16 12 *"
   workflow_dispatch:
 
 permissions:
