@@ -254,7 +254,7 @@ def run(args):
                     continue
                 q = it["qty"]
                 if rule["kind"] == "extra":
-                    v = qty_value(q, rule["unit_rx"])
+                    v = rule["qty_fixed"] if "qty_fixed" in rule else qty_value(q, rule["unit_rx"])
                     if v is None:
                         raise NeedsHuman(f"อ่านปริมาณงานไม่ได้ ({dlabel})",
                                          f"`{fi['name']}`: `{it['text']}` ปริมาณ `{q}`")
