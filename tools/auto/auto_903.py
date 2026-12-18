@@ -65,6 +65,25 @@ def split_sta(text):
     return rest, stas
 
 
+def date_slip_ok(fdate, rdate, fi):
+    """ผู้รับจ้างเขียนวันที่ในใบเป็นวันถัดไป (วันที่ส่ง) ขณะที่ชื่อไฟล์ถูก
+    ยอมรับเมื่อวันที่ในใบ = วันตามชื่อไฟล์ + 1 วันพอดี และไฟล์เข้า Drive ก่อน 17:00 น. ของวันที่ในใบ
+    (งานของวันนั้นยังไม่จบ จึงเป็นผลงานของวันตามชื่อไฟล์) กรณีอื่นยังหยุดให้คนดู"""
+    try:
+        f = datetime.date(fdate[0] - 543 if fdate[0] > 2400 else fdate[0], fdate[1], fdate[2])
+        r = datetime.date(rdate[0] - 543 if rdate[0] > 2400 else rdate[0], rdate[1], rdate[2])
+    except (ValueError, TypeError):
+        return False
+    if r - f != datetime.timedelta(days=1):
+        return False
+    mt = fi.get("modifiedTime") or ""
+    try:
+        up = datetime.datetime.strptime(mt[:19], "%Y-%m-%dT%H:%M:%S") + datetime.timedelta(hours=7)
+    except ValueError:
+        return False
+    return up.date() == r and up.hour < 17
+
+
 def parse_report(pdf):
     W = page1_words(pdf)
     hdr = find_word(W, r"^ผลงานวันที่")
@@ -201,10 +220,13 @@ def run(args):
             except NeedsHuman as e:
                 e.body = f"ไฟล์ `{fi['name']}`\n\n" + e.body
                 raise
-            if rep["date"] != fdate:
+            if rep["date"] != fdate and not date_slip_ok(fdate, rep["date"], fi):
                 raise NeedsHuman("วันที่ในไฟล์ไม่ตรงกับชื่อไฟล์",
                                  f"`{fi['name']}` แต่ในใบเขียนผลงานวันที่ {th_date(rep['date'][2], rep['date'][1], rep['date'][0])}")
             dlabel = th_date(fdate[2], fdate[1], fdate[0])
+            if rep["date"] != fdate:
+                notes.append(f"{dlabel}: ในใบเขียนวันที่ {th_date(rep['date'][2], rep['date'][1], rep['date'][0])} "
+                             f"แต่ส่งเข้า Drive ก่อนจบวันนั้น จึงถือวันที่ตามชื่อไฟล์")
             # ตรวจยอดต่อเนื่อง
             bad = []
             for k, (t, c) in rep["table"].items():
