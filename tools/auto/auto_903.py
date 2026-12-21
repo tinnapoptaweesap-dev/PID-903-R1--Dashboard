@@ -374,7 +374,7 @@ def bump_extra(js, item, adds):
             raise NeedsHuman("งานอื่นข้ามเดือน", f"{item}: รายการเดิม `{old_date}` แต่งานใหม่อยู่เดือน {TH_MON[mo]} {y} "
                                                "— ต้องใส่รายงานประจำเดือนก่อน (ล้าง extraAfter)")
         if rule.get("date_style") == "list":
-            new_date = re.sub(r"\s+" + re.escape(TH_MON[mo]), "", old_date).strip()
+            new_date = re.sub(r"\s+" + re.escape(TH_MON[mo]) + r"(\s+\d{4})?", "", old_date).strip()
             new_date = ", ".join([new_date] + [str(x) for x in days]) + f" {TH_MON[mo]} {y}"
         else:
             start = re.match(r"(\d+)", old_date).group(1)
