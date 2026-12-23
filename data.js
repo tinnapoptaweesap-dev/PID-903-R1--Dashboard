@@ -1,4 +1,5 @@
 // PID903_DATA — Dashboard data layer (PID-903(R1) เท่านั้น)
+// rev 23 ธ.ค. 2569 (auto): รายงาน 22 ธ.ค. 2569 · PVC 930.7 · AC 1673 · ST 281.6
 // rev 21 ธ.ค. 2569 (auto): รายงาน 17–20 ธ.ค. 2569 · PVC 930.7 · AC 1673 · ST 281.6 · ประตูน้ำ Ø300 1 จุด (รายการใหม่); คอนกรีตทางเข้า-ออก +28 = 88 ตร.ม.
 // rev 18 ธ.ค. 2569 (auto): รายงาน 16 ธ.ค. 2569 · PVC 930.7 · AC 1673 · ST 281.6 · เบี่ยงแนวโค้ง 45° Ø300 1 แห่ง (รายการใหม่)
 // rev 16 ธ.ค. 2569 (auto): รายงาน 14–15 ธ.ค. 2569 · PVC 930.7 · AC 1673 · ST 281.6 · ปูกระเบื้องทางเท้า +5.44 = 291.96 ตร.ม.
@@ -90,10 +91,11 @@
 // buildInfo: อัพเดตอัตโนมัติ (GitHub Actions) 16 ธ.ค. 2569 — เพิ่ม records 14–15 ธ.ค. 2569 (2 records) · ยอดสะสมต่อเนื่องทุกแถว · PVC 930.7 · AC 1673 · ST 281.6 · ปูกระเบื้องทางเท้า +5.44 = 291.96 ตร.ม. · ไม่แตะ PID903_STA_SEGMENTS/STA_ASOF
 // buildInfo: อัพเดตอัตโนมัติ (GitHub Actions) 18 ธ.ค. 2569 — เพิ่ม records 16 ธ.ค. 2569 (1 records) · ยอดสะสมต่อเนื่องทุกแถว · PVC 930.7 · AC 1673 · ST 281.6 · เบี่ยงแนวโค้ง 45° Ø300 1 แห่ง (รายการใหม่) · ไม่แตะ PID903_STA_SEGMENTS/STA_ASOF
 // buildInfo: อัพเดตอัตโนมัติ (GitHub Actions) 21 ธ.ค. 2569 — เพิ่ม records 17–20 ธ.ค. 2569 (3 records) · ยอดสะสมต่อเนื่องทุกแถว · PVC 930.7 · AC 1673 · ST 281.6 · ประตูน้ำ Ø300 1 จุด (รายการใหม่); คอนกรีตทางเข้า-ออก +28 = 88 ตร.ม. · ไม่แตะ PID903_STA_SEGMENTS/STA_ASOF
+// buildInfo: อัพเดตอัตโนมัติ (GitHub Actions) 23 ธ.ค. 2569 — เพิ่ม records 22 ธ.ค. 2569 (1 records) · ยอดสะสมต่อเนื่องทุกแถว · PVC 930.7 · AC 1673 · ST 281.6 · ไม่แตะ PID903_STA_SEGMENTS/STA_ASOF
 // PID903_AUTO — ยอดสะสมแถวที่ไม่ได้แสดงบนหน้าเว็บ ใช้ให้สคริปต์อัตโนมัติตรวจความต่อเนื่อง (ณ PID903_ASOF)
 const PID903_AUTO = {"cum": {"pile700": 12.0, "HDPE": 65.1, "ST600": 12.0, "supMade": 776.0}};
 
-const PID903_ASOF = "20 ธ.ค. 2569";
+const PID903_ASOF = "22 ธ.ค. 2569";
 
 const PID903_PIPES = {
   PVC: { laidM: 930.7 },
@@ -852,7 +854,12 @@ const PID903_DAILY = [
   { date: "20 ธ.ค. 2569", month: 12,
     segs: ["STA.0+000 / STA.1+950 (เทคอนกรีตทางเข้า - ออก หนา 0.25 ม.Strength 280 ksc. Cylinder ที่ 24 ชั่วโมง 28 ตร.ม.)"],
     text: "เทคอนกรีตทางเข้า - ออก หนา 0.25 ม.Strength 280 ksc. Cylinder ที่ 24 ชั่วโมง 28 ตร.ม. STA.0+000 / STA.1+950 · ไม่มีงานวางท่อ",
-    meters: 0, unconfirmed: false, reportUrl: "https://drive.google.com/file/d/1rRi8GWhifwl7822zL5fLiZ0HG3DiPjFr/view?usp=drivesdk" }
+    meters: 0, unconfirmed: false, reportUrl: "https://drive.google.com/file/d/1rRi8GWhifwl7822zL5fLiZ0HG3DiPjFr/view?usp=drivesdk" },
+
+  { date: "22 ธ.ค. 2569", month: 12,
+    segs: ["STA.1+750 (ทำแท่นรับโค้ง 45 องศา ศก.300 มม.)","STA.2+950 (เข้าแบบเสาโครงสร้าง CP-2 คลองกันยา)"],
+    text: "ทำแท่นรับโค้ง 45 องศา ศก.300 มม. STA.1+750 · เข้าแบบเสาโครงสร้าง CP-2 คลองกันยา STA.2+950 · ไม่มีงานวางท่อ",
+    meters: 0, unconfirmed: false, reportUrl: "https://drive.google.com/file/d/1OFhOjg46-NuzDR5NxsXZOBcO-5OjP4fo/view?usp=drivesdk" }
 
 ];
 
