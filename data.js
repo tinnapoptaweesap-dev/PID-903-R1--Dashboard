@@ -1,4 +1,5 @@
 // PID903_DATA — Dashboard data layer (PID-903(R1) เท่านั้น)
+// rev 28 ธ.ค. 2569 (auto): รายงาน 23–25 ธ.ค. 2569 · PVC 930.7 · AC 1817.05 · ST 281.6
 // rev 23 ธ.ค. 2569 (auto): รายงาน 22 ธ.ค. 2569 · PVC 930.7 · AC 1673 · ST 281.6
 // rev 21 ธ.ค. 2569 (auto): รายงาน 17–20 ธ.ค. 2569 · PVC 930.7 · AC 1673 · ST 281.6 · ประตูน้ำ Ø300 1 จุด (รายการใหม่); คอนกรีตทางเข้า-ออก +28 = 88 ตร.ม.
 // rev 18 ธ.ค. 2569 (auto): รายงาน 16 ธ.ค. 2569 · PVC 930.7 · AC 1673 · ST 281.6 · เบี่ยงแนวโค้ง 45° Ø300 1 แห่ง (รายการใหม่)
@@ -92,14 +93,15 @@
 // buildInfo: อัพเดตอัตโนมัติ (GitHub Actions) 18 ธ.ค. 2569 — เพิ่ม records 16 ธ.ค. 2569 (1 records) · ยอดสะสมต่อเนื่องทุกแถว · PVC 930.7 · AC 1673 · ST 281.6 · เบี่ยงแนวโค้ง 45° Ø300 1 แห่ง (รายการใหม่) · ไม่แตะ PID903_STA_SEGMENTS/STA_ASOF
 // buildInfo: อัพเดตอัตโนมัติ (GitHub Actions) 21 ธ.ค. 2569 — เพิ่ม records 17–20 ธ.ค. 2569 (3 records) · ยอดสะสมต่อเนื่องทุกแถว · PVC 930.7 · AC 1673 · ST 281.6 · ประตูน้ำ Ø300 1 จุด (รายการใหม่); คอนกรีตทางเข้า-ออก +28 = 88 ตร.ม. · ไม่แตะ PID903_STA_SEGMENTS/STA_ASOF
 // buildInfo: อัพเดตอัตโนมัติ (GitHub Actions) 23 ธ.ค. 2569 — เพิ่ม records 22 ธ.ค. 2569 (1 records) · ยอดสะสมต่อเนื่องทุกแถว · PVC 930.7 · AC 1673 · ST 281.6 · ไม่แตะ PID903_STA_SEGMENTS/STA_ASOF
+// buildInfo: อัพเดตอัตโนมัติ (GitHub Actions) 28 ธ.ค. 2569 — เพิ่ม records 23–25 ธ.ค. 2569 (3 records) · ยอดสะสมต่อเนื่องทุกแถว · PVC 930.7 · AC 1817.05 · ST 281.6 · ไม่แตะ PID903_STA_SEGMENTS/STA_ASOF
 // PID903_AUTO — ยอดสะสมแถวที่ไม่ได้แสดงบนหน้าเว็บ ใช้ให้สคริปต์อัตโนมัติตรวจความต่อเนื่อง (ณ PID903_ASOF)
 const PID903_AUTO = {"cum": {"pile700": 12.0, "HDPE": 65.1, "ST600": 12.0, "supMade": 776.0}};
 
-const PID903_ASOF = "22 ธ.ค. 2569";
+const PID903_ASOF = "25 ธ.ค. 2569";
 
 const PID903_PIPES = {
   PVC: { laidM: 930.7 },
-  AC:  { pileCount: 802, supportCount: 712, laidM: 1673 },
+  AC:  { pileCount: 802, supportCount: 712, laidM: 1817.05 },
   ST:  { laidM: 281.6 }
 };
 
@@ -859,7 +861,22 @@ const PID903_DAILY = [
   { date: "22 ธ.ค. 2569", month: 12,
     segs: ["STA.1+750 (ทำแท่นรับโค้ง 45 องศา ศก.300 มม.)","STA.2+950 (เข้าแบบเสาโครงสร้าง CP-2 คลองกันยา)"],
     text: "ทำแท่นรับโค้ง 45 องศา ศก.300 มม. STA.1+750 · เข้าแบบเสาโครงสร้าง CP-2 คลองกันยา STA.2+950 · ไม่มีงานวางท่อ",
-    meters: 0, unconfirmed: false, reportUrl: "https://drive.google.com/file/d/1OFhOjg46-NuzDR5NxsXZOBcO-5OjP4fo/view?usp=drivesdk" }
+    meters: 0, unconfirmed: false, reportUrl: "https://drive.google.com/file/d/1OFhOjg46-NuzDR5NxsXZOBcO-5OjP4fo/view?usp=drivesdk" },
+
+  { date: "23 ธ.ค. 2569", month: 12,
+    segs: ["STA.2+950 (เทคอนกรีตเสาโครงสร้าง CP-2 คลองกันยา)"],
+    text: "เทคอนกรีตเสาโครงสร้าง CP-2 คลองกันยา STA.2+950 · ไม่มีงานวางท่อ",
+    meters: 0, unconfirmed: false, reportUrl: "https://drive.google.com/file/d/1Q_m7_L5vfysgPD-77eiZ7ODV8LyMO9W3/view?usp=drivesdk" },
+
+  { date: "24 ธ.ค. 2569", month: 12,
+    segs: ["STA.2+950 (เตรียมเข้าแบบเสาโครงสร้าง CP-2 คลองกันยา)"],
+    text: "เตรียมเข้าแบบเสาโครงสร้าง CP-2 คลองกันยา STA.2+950 · ไม่มีงานวางท่อ",
+    meters: 0, unconfirmed: false, reportUrl: "https://drive.google.com/file/d/1ryVkQ2eLf4JIlWwrzEb1RFeGiitTvrAu/view?usp=drivesdk" },
+
+  { date: "25 ธ.ค. 2569", month: 12,
+    segs: ["STA.2+950 (เตรียมเข้าแบบเสาโครงสร้าง CP-2 คลองกันยา)"],
+    text: "เตรียมเข้าแบบเสาโครงสร้าง CP-2 คลองกันยา STA.2+950 · ไม่มีงานวางท่อ",
+    meters: 0, unconfirmed: false, reportUrl: "https://drive.google.com/file/d/1ugnBtbv01mDyj5xmQY2katvShyph79w-/view?usp=drivesdk" }
 
 ];
 
