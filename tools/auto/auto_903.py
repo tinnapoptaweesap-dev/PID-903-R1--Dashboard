@@ -229,9 +229,12 @@ def run(args):
                              f"แต่ส่งเข้า Drive ก่อนจบวันนั้น จึงถือวันที่ตามชื่อไฟล์")
             # ตรวจยอดต่อเนื่อง
             bad = []
+            accept = CFG.get("cum_accept", {}).get(fi["name"], {})
             for k, (t, c) in rep["table"].items():
                 prev = state.get(k)
-                if prev is not None and abs(prev + t - c) > 0.011:
+                if prev is not None and abs(prev + t - c) > 0.011 and k in accept:
+                    notes.append(f"{dlabel}: {k} ยอดเดิม {f(prev)} + วันนี้ {f(t)} ไม่เท่ายอดในใบ {f(c)} — ใช้ยอดในใบ ({accept[k]})")
+                elif prev is not None and abs(prev + t - c) > 0.011:
                     bad.append(f"- {k}: ยอดเดิม {f(prev)} + วันนี้ {f(t)} = {f(prev + t)} แต่ใบรายงานเขียนสะสม {f(c)}")
             if bad:
                 raise NeedsHuman(f"ยอดสะสมไม่ต่อเนื่อง ({dlabel})",
